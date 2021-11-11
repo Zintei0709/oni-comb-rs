@@ -1,7 +1,7 @@
 use oni_comb_parser_rs::prelude::*;
 use std::iter::FromIterator;
 
-fn port<'a>() -> Parser<'a, char, u16> {
+pub fn port<'a>() -> Parser<'a, char, u16> {
   elm_digit()
     .of_many0()
     .map(String::from_iter)
