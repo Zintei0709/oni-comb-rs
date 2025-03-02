@@ -7,15 +7,22 @@
 // except according to those terms.
 
 use oni_comb_parser_rs::prelude::*;
-
-// 不要なインポートを削除
+use oni_comb_parser_rs::prelude::{
+  CacheParser, ConversionParser, DiscardParser, FilterParsers, LoggingParser, OffsetParser, OperatorParser, ParserPure,
+  PeekParser, RepeatParser, SkipParser,
+};
+use oni_comb_parser_rs::StaticParser;
 
 #[test]
 fn test_static_parser_runner() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser();
+  // 直接StaticParserを使用する例
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('a')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -39,7 +46,10 @@ fn test_static_parser_functor() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().map(|c| c.to_ascii_uppercase());
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('a').map(|c| c.to_ascii_uppercase())
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -51,13 +61,21 @@ fn test_static_parser_filter() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().filter(|c| **c == 'a');
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::FilterParsers;
+    elm_ref('a').filter(|c| **c == 'a')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), &'a');
 
-  let parser = elm_ref('a').to_static_parser().filter(|c| **c == 'b');
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::FilterParsers;
+    elm_ref('a').filter(|c| **c == 'b')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_failure());
@@ -68,9 +86,10 @@ fn test_static_parser_monad() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a')
-    .to_static_parser()
-    .flat_map(|_| elm_ref('b').to_static_parser());
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('a').flat_map(|_| elm_ref('b'))
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -82,7 +101,10 @@ fn test_static_parser_add() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser() + elm_ref('b').to_static_parser();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('a') + elm_ref('b')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -94,7 +116,10 @@ fn test_static_parser_bitor() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('x').to_static_parser() | elm_ref('a').to_static_parser();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('x') | elm_ref('a')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -106,7 +131,10 @@ fn test_static_parser_mul() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser() * elm_ref('b').to_static_parser();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('a') * elm_ref('b')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -118,7 +146,10 @@ fn test_static_parser_not() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = !elm_ref('x').to_static_parser();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    !elm_ref('x')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -130,7 +161,10 @@ fn test_static_parser_sub() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser() - elm_ref('b').to_static_parser();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('a') - elm_ref('b')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -142,7 +176,11 @@ fn test_static_parser_cache() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().cache();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::CacheParser;
+    elm_ref('a').cache()
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -154,7 +192,10 @@ fn test_static_parser_collect() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().collect();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    elm_ref('a').collect()
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -170,12 +211,19 @@ fn test_static_parser_conversion() {
     let char_refs: Vec<&char> = DIGITS.iter().collect();
 
     // 数値文字列を解析するパーサーを作成
-    let digit_parser = elm_digit().clone().to_static_parser().of_many1().map(|digits| {
-      let s: String = digits.into_iter().map(|c: &char| *c).collect();
-      s
-    });
+    let digit_parser = {
+      use oni_comb_parser_rs::prelude::static_parsers::*;
+      use oni_comb_parser_rs::prelude::{ConversionParser, RepeatParser};
+      elm_digit().of_many1().map(|digits| {
+        let s: String = digits.into_iter().map(|c: &char| *c).collect();
+        s
+      })
+    };
 
-    let parser = digit_parser.map_res(|s| s.parse::<i32>());
+    let parser = {
+      use oni_comb_parser_rs::prelude::ConversionParser;
+      digit_parser.map_res(|s| s.parse::<i32>())
+    };
     let result = parser.parse(&char_refs);
 
     assert!(result.is_success());
@@ -189,12 +237,19 @@ fn test_static_parser_conversion() {
     let char_refs: Vec<&char> = LETTERS.iter().collect();
 
     // 数値文字列を解析するパーサーを作成
-    let digit_parser = elm_digit().clone().to_static_parser().of_many1().map(|digits| {
-      let s: String = digits.into_iter().map(|c: &char| *c).collect();
-      s
-    });
+    let digit_parser = {
+      use oni_comb_parser_rs::prelude::static_parsers::*;
+      use oni_comb_parser_rs::prelude::{ConversionParser, RepeatParser};
+      elm_digit().of_many1().map(|digits| {
+        let s: String = digits.into_iter().map(|c: &char| *c).collect();
+        s
+      })
+    };
 
-    let parser = digit_parser.map_res(|s| s.parse::<i32>());
+    let parser = {
+      use oni_comb_parser_rs::prelude::ConversionParser;
+      digit_parser.map_res(|s| s.parse::<i32>())
+    };
     let result = parser.parse(&char_refs);
 
     assert!(result.is_failure());
@@ -206,7 +261,11 @@ fn test_static_parser_discard() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().discard();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::DiscardParser;
+    elm_ref('a').discard()
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -218,7 +277,11 @@ fn test_static_parser_logging() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().name("a_parser");
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::LoggingParser;
+    elm_ref('a').name("a_parser")
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -230,14 +293,22 @@ fn test_static_parser_offset() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().last_offset();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OffsetParser;
+    elm_ref('a').last_offset()
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
   // StaticParserの実装では、last_offsetは0を返す
   assert_eq!(result.success().unwrap(), 0);
 
-  let parser = elm_ref('a').to_static_parser().next_offset();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OffsetParser;
+    elm_ref('a').next_offset()
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -250,39 +321,61 @@ fn test_static_parser_operator() {
   let input = text.chars().collect::<Vec<_>>();
 
   // and_then
-  let parser = elm_ref('a')
-    .to_static_parser()
-    .and_then(elm_ref('b').to_static_parser());
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OperatorParser;
+    elm_ref('a').and_then(elm_ref('b'))
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), (&'a', &'b'));
 
   // or
-  let parser = elm_ref('x').to_static_parser().or(elm_ref('a').to_static_parser());
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OperatorParser;
+    elm_ref('x').or(elm_ref('a'))
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), &'a');
 
   // exists
-  let parser = elm_ref('a').to_static_parser().exists();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OperatorParser;
+    elm_ref('a').exists()
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), true);
 
   // not
-  let parser = elm_ref('x').to_static_parser().not();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OperatorParser;
+    elm_ref('x').not()
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), ());
 
   // opt
-  let parser = elm_ref('a').to_static_parser().opt();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OperatorParser;
+    elm_ref('a').opt()
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), Some(&'a'));
 
   // attempt
-  let parser = elm_ref('a').to_static_parser().attempt();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::OperatorParser;
+    elm_ref('a').attempt()
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), &'a');
@@ -293,14 +386,22 @@ fn test_static_parser_peek() {
   let text = "abc";
   let input = text.chars().collect::<Vec<_>>();
 
-  let parser = elm_ref('a').to_static_parser().peek();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::PeekParser;
+    elm_ref('a').peek()
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), &'a');
 
   // Verify that peek doesn't consume input
-  let parser = elm_ref('a').to_static_parser().peek() + elm_ref('a').to_static_parser();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::PeekParser;
+    elm_ref('a').peek() + elm_ref('a')
+  };
   let result = parser.parse(&input);
 
   assert!(result.is_success());
@@ -313,25 +414,41 @@ fn test_static_parser_repeat() {
   let input = text.chars().collect::<Vec<_>>();
 
   // many0
-  let parser = elm_ref('a').to_static_parser().of_many0();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::RepeatParser;
+    elm_ref('a').of_many0()
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap().len(), 3);
 
   // many1
-  let parser = elm_ref('a').to_static_parser().of_many1();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::RepeatParser;
+    elm_ref('a').of_many1()
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap().len(), 3);
 
   // many_n_m
-  let parser = elm_ref('a').to_static_parser().of_many_n_m(1, 2);
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::RepeatParser;
+    elm_ref('a').of_many_n_m(1, 2)
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap().len(), 2);
 
   // count
-  let parser = elm_ref('a').to_static_parser().of_count(2);
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::RepeatParser;
+    elm_ref('a').of_count(2)
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap().len(), 2);
@@ -339,13 +456,21 @@ fn test_static_parser_repeat() {
   // Edge case: zero repetitions
   let text = "bbb";
   let input = text.chars().collect::<Vec<_>>();
-  let parser = elm_ref('a').to_static_parser().of_many0();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::RepeatParser;
+    elm_ref('a').of_many0()
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap().len(), 0);
 
   // Edge case: required repetitions not found
-  let parser = elm_ref('a').to_static_parser().of_many1();
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::RepeatParser;
+    elm_ref('a').of_many1()
+  };
   let result = parser.parse(&input);
   assert!(result.is_failure());
 }
@@ -356,25 +481,31 @@ fn test_static_parser_skip() {
   let input = text.chars().collect::<Vec<_>>();
 
   // skip_left
-  let parser = elm_ref('a')
-    .to_static_parser()
-    .skip_left(elm_ref('b').to_static_parser());
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::SkipParser;
+    elm_ref('a').skip_left(elm_ref('b'))
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), &'b');
 
   // skip_right
-  let parser = elm_ref('a')
-    .to_static_parser()
-    .skip_right(elm_ref('b').to_static_parser());
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::SkipParser;
+    elm_ref('a').skip_right(elm_ref('b'))
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), &'a');
 
   // surround
-  let parser = elm_ref('b')
-    .to_static_parser()
-    .surround(elm_ref('a').to_static_parser(), elm_ref('c').to_static_parser());
+  let parser = {
+    use oni_comb_parser_rs::prelude::static_parsers::*;
+    use oni_comb_parser_rs::prelude::SkipParser;
+    elm_ref('b').surround(elm_ref('a'), elm_ref('c'))
+  };
   let result = parser.parse(&input);
   assert!(result.is_success());
   assert_eq!(result.success().unwrap(), &'b');
