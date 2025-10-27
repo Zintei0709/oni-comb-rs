@@ -1,6 +1,7 @@
 /target
 .idea/
 *.iml
+.env
 
 Cargo.lock
 .DS_Store
